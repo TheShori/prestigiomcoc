@@ -47,7 +47,7 @@
       </button>
 
       <button id="btnAutoFillPrestige" onclick="autoFillOfficialPrestige()" class="hidden bg-amber-500 hover:bg-amber-400 text-black font-extrabold px-3.5 py-1.5 rounded-lg text-xs md:text-sm transition shadow-lg">
-        ⚡ Auto-Rellenar Prestigios (1-Clic)
+        🔄 Actualizar desde mcoc.gg
       </button>
 
       <button id="btnAddChar" onclick="openFormModal()" class="hidden bg-purple-600 hover:bg-purple-500 text-white font-semibold px-3.5 py-1.5 rounded-lg text-xs md:text-sm transition">
@@ -70,6 +70,7 @@
             <h2 class="text-lg md:text-xl font-extrabold text-amber-400 flex items-center gap-2">
               🏆 Tabla de Prestigio MCOC (Base Singularidad x200)
             </h2>
+            <p id="prestigeSource" role="status" class="text-xs text-emerald-400 mt-1">Consultando prestigios de mcoc.gg…</p>
             <p class="text-xs text-gray-400">
               Por defecto muestra todos los rangos. Al elegir un rango en el menú, se filtra y ordena exclusivamente por ese rango.
             </p>
@@ -316,6 +317,7 @@
         <div id="detailPrestigeBox" class="bg-gray-950/80 p-3.5 rounded-xl border border-amber-500/30">
           <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">🏆 Prestigio del Personaje (Singularidad x200)</h4>
           <div id="detailPrestigeValues" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+          <p id="detailPrestigeSource" class="mt-2 text-[10px] text-gray-400"></p>
         </div>
 
         <div>
@@ -350,6 +352,7 @@
     </div>
   </div>
 
+  <script src="./prestige-sync.js"></script>
   <script>
     const ADMIN_EMAIL = "thesoriplayer@gmail.com";
 
@@ -667,6 +670,11 @@
     ];
 
     const EN_TO_ES_ALIASES = {
+      "kitty pryde": ["Kitty Pride"],
+      "negasonic teenage warhead": ["Negasonic"],
+      "gambit": ["Gambito"],
+      "agent venom": ["Agente Venom"],
+      "patriot": ["Patriota"],
       "captain britain": ["Capitana Britania", "Captain Britain"],
       "mister sinister": ["Mister Siniestro", "Mr Siniestro", "Mister Sinister"],
       "doctor doom": ["Doctor Doom", "Doctor Muerte", "Dr Doom"],
@@ -730,15 +738,15 @@
       "black cat": ["Gata Negra", "Black Cat"],
       "white tiger": ["Tigre Blanco", "White Tiger"],
       "storm": ["Tormenta", "Storm"],
-      "storm (pyramid x)": ["Tormenta (Pirámide X)", "Tormenta Piramide X", "Storm (Pyramid X)"],
+      "storm (pyramid x)": ["Tormenta (Pirámide X)", "Tormenta Piramide X", "Tormenta (Pyramid X)", "Storm (Pyramid X)"],
       "archangel": ["Arcángel", "Arcangel", "Archangel"],
       "beast": ["Bestia", "Beast"],
       "colossus": ["Coloso", "Colossus"],
-      "colossus (age of apocalypse)": ["Coloso (Era de Apocalipsis)", "Colossus (Age of Apocalypse)"],
+      "colossus (age of apocalypse)": ["Coloso (Era de Apocalipsis)", "Coloso (Age of Apocalypse)", "Colossus (Age of Apocalypse)"],
       "unstoppable colossus": ["Coloso Imparable", "Unstoppable Colossus"],
       "nightcrawler": ["Rondador Nocturno", "Nightcrawler"],
       "wolverine": ["Lobezno", "Wolverine"],
-      "wolverine (weapon x)": ["Lobezno (Arma X)", "Wolverine (Weapon X)", "Arma X"],
+      "wolverine (weapon x)": ["Lobezno (Arma X)", "Wolverine (Weapon X)", "Wolverine Arma X", "Arma X"],
       "wolverine (x-23)": ["Lobezno (X-23)", "X-23", "Wolverine (X-23)"],
       "old man logan": ["El Viejo Logan", "Viejo Logan", "Old Man Logan"],
       "rogue": ["Pícara", "Picara", "Rogue"],
@@ -777,6 +785,29 @@
     let characters = [];
     let activePrestigeClass = 'ALL';
     let isAdmin = false;
+    const prestigeSync = window.McocPrestige ? window.McocPrestige.createClient({
+      aliases: EN_TO_ES_ALIASES,
+      onChange: () => {
+        renderPrestigeView();
+        const modal = document.getElementById('detailModal');
+        const ch = characters.find(c => String(c.id) === modal.dataset.charId);
+        if (ch && !modal.classList.contains('hidden')) renderDetailPrestige(ch);
+      }
+    }) : null;
+
+    function prestigeSourceText(name) {
+      const state = prestigeSync?.getState();
+      if (name && !prestigeSync?.get(name)) return 'Prestigio guardado · Sin coincidencia actual en mcoc.gg';
+      if (state?.updatedAt) {
+        const date = new Date(state.updatedAt).toLocaleString('es-ES');
+        return state.fresh
+          ? `Fuente: mcoc.gg · Comprobado: ${date} · Actualización automática cada 5 minutos`
+          : `Fuente: mcoc.gg · Última copia válida: ${date} · Pendiente de conexión`;
+      }
+      return state?.error || !prestigeSync
+        ? 'Prestigios guardados · No se ha podido conectar con mcoc.gg; se reintentará automáticamente'
+        : 'Consultando prestigios de mcoc.gg…';
+    }
 
     // =========================================================================
     // SISTEMA DE ANALÍTICAS UNIFICADO EN FIREBASE (analytics/global_stats)
@@ -934,6 +965,8 @@
 
     function getOfficialPrestigeForName(targetName) {
       if (!targetName || !targetName.trim()) return null;
+      const synced = prestigeSync?.get(targetName);
+      if (synced) return synced;
       const qNorm = normalizeStr(targetName);
 
       const lines = OFFICIAL_MCOC_GG_RAW.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('Champion') && !l.startsWith('Prestige'));
@@ -998,7 +1031,7 @@
     }
 
     function getCharPrestige(ch) {
-      const p = ch.prestige || {};
+      const p = prestigeSync?.get(ch.name) || ch.prestige || {};
       return {
         r5_a2:   Number(p.r5_a2) || 0,
         r5_a1:   Number(p.r5_a1) || 0,
@@ -1126,71 +1159,19 @@
       }
     }
 
-    function autoFillOfficialPrestige() {
-      const text = OFFICIAL_MCOC_GG_RAW.trim();
-      if (!text) return;
-
-      characters.forEach(c => {
-        if (c.prestige && c.prestige.r5_a2 && c.prestige.r5_a2 < 1000) {
-          c.prestige = { r5_a2: 0, r5_a1: 0, r5_base: 0, r4_a2: 0, r4_a1: 0, r4_base: 0 };
-        }
-      });
-
-      let updatedCount = 0;
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('Champion') && !l.startsWith('Prestige'));
-      let currentCharName = null;
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-
-        if (i === 0 || !/^(\d{2},\d{3}|-)/.test(line)) {
-          const mHeader = line.match(/^(.+?)\d{1,2},\d{3}(?:T?\d+)$/);
-          if (mHeader) currentCharName = mHeader[1].trim();
-          continue;
-        }
-
-        let cursor = 0;
-        let vals = [];
-        while (vals.length < 6 && cursor < line.length) {
-          const rest = line.slice(cursor);
-          const mNum = rest.match(/^(\d{2},\d{3})/);
-          if (mNum) {
-            vals.push(Number(mNum[1].replace(/,/g, '')));
-            cursor += mNum[1].length;
-          } else if (rest.startsWith('-')) {
-            vals.push(0);
-            cursor += 1;
-          } else {
-            break;
-          }
-        }
-
-        if (currentCharName && vals.length === 6) {
-          const charObj = findMatchingChar(currentCharName);
-          if (charObj) {
-            charObj.prestige = {
-              r4_base: vals[0] || 0,
-              r4_a1:   vals[1] || 0,
-              r4_a2:   vals[2] || 0,
-              r5_base: vals[3] || 0,
-              r5_a1:   vals[4] || 0,
-              r5_a2:   vals[5] || 0
-            };
-            updatedCount++;
-          }
-        }
-
-        const remainder = line.slice(cursor).trim();
-        const mNext = remainder.match(/^(.+?)(?:\d{1,2},\d{3}|\d{3})(?:T?\d+)$/);
-        currentCharName = mNext ? mNext[1].trim() : null;
+    async function autoFillOfficialPrestige() {
+      const button = document.getElementById('btnAutoFillPrestige');
+      button.disabled = true;
+      try {
+        await prestigeSync?.refresh();
+        renderPrestigeView();
+      } finally {
+        button.disabled = false;
       }
-
-      persistChanges();
-      renderPrestigeView();
-      alert(`✅ ¡Listo! Se han actualizado automáticamente los 6 rangos de prestigio de ${updatedCount} personajes en tu Firebase.`);
     }
 
     function renderPrestigeView() {
+      document.getElementById('prestigeSource').innerText = prestigeSourceText();
       const classBar = document.getElementById('prestigeClassFilterBar');
       classBar.innerHTML = '';
 
@@ -1449,16 +1430,7 @@
       return (match && match[2].length === 11) ? match[2] : null;
     }
 
-    function openDetailModal(charId) {
-      const ch = characters.find(c => c.id === charId);
-      if (!ch) return;
-
-      trackEvent('char_click', ch.name);
-
-      document.getElementById('detailName').innerText = ch.name;
-      document.getElementById('detailClassBadge').innerText = `Clase: ${ch.clase} | Tier: ${ch.tier === 'BENCH' ? 'Sin clasificar' : ch.tier}`;
-      document.getElementById('detailNotes').innerText = ch.notes || 'Sin notas adicionales todavía.';
-
+    function renderDetailPrestige(ch) {
       const p = getCharPrestige(ch);
       const pVals = document.getElementById('detailPrestigeValues');
       pVals.innerHTML = `
@@ -1469,6 +1441,22 @@
         <div class="bg-gray-900 p-2 rounded border border-gray-800"><span class="text-gray-400 block text-[10px]">7★ R4 Asc 1 (x200)</span><strong class="text-purple-300 font-mono">${p.r4_a1 ? p.r4_a1.toLocaleString('es-ES') : '—'}</strong></div>
         <div class="bg-gray-900 p-2 rounded border border-gray-800"><span class="text-gray-400 block text-[10px]">7★ Rango 4 (x200)</span><strong class="text-sky-300 font-mono">${p.r4_base ? p.r4_base.toLocaleString('es-ES') : '—'}</strong></div>
       `;
+
+      document.getElementById('detailPrestigeSource').innerText = prestigeSourceText(ch.name);
+    }
+
+    function openDetailModal(charId) {
+      const ch = characters.find(c => c.id === charId);
+      if (!ch) return;
+
+      trackEvent('char_click', ch.name);
+
+      document.getElementById('detailName').innerText = ch.name;
+      document.getElementById('detailClassBadge').innerText = `Clase: ${ch.clase} | Tier: ${ch.tier === 'BENCH' ? 'Sin clasificar' : ch.tier}`;
+      document.getElementById('detailNotes').innerText = ch.notes || 'Sin notas adicionales todavía.';
+
+      document.getElementById('detailModal').dataset.charId = String(ch.id);
+      renderDetailPrestige(ch);
 
       const videoSection = document.getElementById('detailVideoSection');
       const ytBtn = document.getElementById('detailYoutubeBtn');
@@ -1524,6 +1512,8 @@
     }
 
     initData();
+    prestigeSync?.start();
   </script>
 </body>
 </html>
+
