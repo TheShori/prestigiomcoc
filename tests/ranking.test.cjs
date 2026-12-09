@@ -6,7 +6,7 @@ test('ranking, filters and open details react to live changes without writing ch
  const elements=new Map();for(const m of html.matchAll(/<[^>]+id="([^"]+)"[^>]*>/g))elements.set(m[1],el(m[0].match(/class="([^"]*)"/)?.[1]));
  elements.get('prestigeSortSelect').value='r5_base';
  let snapshot,writes=0,offline=false;
- const payload={data:Array.from({length:200},(_,i)=>({id:i+1,name:i===0?'Doctor Doom':i===1?'Hulk':`Champion ${i}`,rarity:[7],ascend:true,pi:i===0?40000:41000,pi_74:33000}))};
+ const payload={data:Array.from({length:200},(_,i)=>({id:i+1,name:i===0?'Doctor Doom':i===1?'Hulk':`Champion ${i}`,rarity:[7],ascend:true,pi:i===0?47000:48000,pi_75:i===0?40000:41000,pi_74:33000}))};
  const document={getElementById:id=>elements.get(id),createElement:()=>el(),addEventListener(){},removeEventListener(){},visibilityState:'visible'};
  const firestore=()=>({collection:collection=>({doc:()=>({onSnapshot:fn=>{snapshot=fn},set:()=>{if(collection==='tierlist')writes++;return Promise.resolve()}})})});
  firestore.FieldValue={increment:()=>1,serverTimestamp:()=>0};
@@ -17,9 +17,9 @@ test('ranking, filters and open details react to live changes without writing ch
  snapshot({exists:true,data:()=>({characters:chars})});await vm.runInContext('prestigeSync.refresh()',ctx);
  const rows=()=>elements.get('prestigeTableBody').children;
  assert.match(rows()[0].innerHTML,/Hulk/);assert.match(rows()[1].innerHTML,/40\.000/);
- ctx.openDetailModal('doom');payload.data[0].pi=50000;await vm.runInContext('prestigeSync.refresh()',ctx);
+ ctx.openDetailModal('doom');payload.data[0].pi_75=50000;payload.data[0].pi=58000;await vm.runInContext('prestigeSync.refresh()',ctx);
  assert.match(rows()[0].innerHTML,/Doctor Muerte/);assert.match(elements.get('detailPrestigeValues').innerHTML,/50\.000/);
- for(const mode of ['cascade_r5a2','r5_a2','r5_a1','r5_base','r4_a2','r4_a1','r4_base']){elements.get('prestigeSortSelect').value=mode;ctx.renderPrestigeView();assert.equal(rows().length,2)}
+ for(const mode of ['cascade_r5a2',...require('../prestige-sync.js').keys]){elements.get('prestigeSortSelect').value=mode;ctx.renderPrestigeView();assert.equal(rows().length,2)}
  vm.runInContext("activePrestigeClass='Cientifico'",ctx);ctx.renderPrestigeView();assert.equal(rows().length,1);assert.match(rows()[0].innerHTML,/Hulk/);
  vm.runInContext("activePrestigeClass='ALL'",ctx);elements.get('prestigeSearchInput').value='muerte';ctx.renderPrestigeView();assert.equal(rows().length,1);
  offline=true;await ctx.autoFillOfficialPrestige();assert.match(elements.get('prestigeSource').innerText,/Última copia válida/);assert.match(elements.get('detailPrestigeValues').innerHTML,/50\.000/);
