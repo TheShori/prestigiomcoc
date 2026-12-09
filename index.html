@@ -363,7 +363,7 @@
     </div>
   </div>
 
-  <script src="./prestige-sync.js?v=20261209"></script>
+  <script src="./prestige-sync.js?v=20261209-2"></script>
   <script>
     const ADMIN_EMAIL = "thesoriplayer@gmail.com";
 
@@ -813,7 +813,7 @@
         const date = new Date(state.updatedAt).toLocaleString('es-ES');
         return state.fresh
           ? `Fuente: mcoc.gg · Comprobado: ${date} · Actualización automática cada 5 minutos${incomplete ? ' · La fuente tiene rangos sin datos (—)' : ''}`
-          : `Fuente: mcoc.gg · Última copia válida: ${date} · No se pudo actualizar; se reintentará automáticamente`;
+          : `Fuente: mcoc.gg · Última copia válida: ${date} · ${state.error ? 'No se pudo actualizar; se reintentará automáticamente' : 'Consultando actualización…'}`;
       }
       return state?.error || !prestigeSync
         ? 'Prestigios guardados · No se ha podido conectar con mcoc.gg; se reintentará automáticamente'
