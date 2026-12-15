@@ -49,7 +49,7 @@
         throw new Error('Invalid ascension limit');
       }
       return {id: c.id, name: c.name, rarity: c.rarity, ascend: c.ascend === true,
-        ascend_max, pi, pi_75, pi_74};
+        ascend_max, pi, pi_75, pi_74, rank4Fallback: c.rank4Fallback === true};
     });
     if (sevenStars < 150) throw new Error('Incomplete seven-star data');
     return data;
@@ -75,7 +75,7 @@
     let timer;
     let pending;
     let started = false;
-    const state = {updatedAt: null, fresh: false, error: null, incomplete: 0};
+    const state = {updatedAt: null, fresh: false, error: null, incomplete: 0, recoveredRank4: 0};
     const aliases = options.aliases || {};
     const fetcher = options.fetch || root.fetch.bind(root);
     const changed = () => { if (options.onChange) options.onChange({...state}); };
@@ -94,7 +94,31 @@
       index = next;
       records = data;
       Object.assign(state, {updatedAt, fresh, error: null,
-        incomplete: data.filter(c => c.rarity.includes(7) && (!c.pi_74 || !c.pi_75)).length});
+        incomplete: data.filter(c => c.rarity.includes(7) && (!c.pi_74 || !c.pi_75)).length,
+        recoveredRank4: data.filter(c => c.rank4Fallback).length});
+    }
+
+    async function recoverMissingRank4(data, signal) {
+      const missing = data.filter(c => c.rarity.includes(7) && !c.pi_74);
+      if (!missing.length) return;
+      try {
+        let values = options.rank4Map;
+        if (!values) {
+          const response = await fetcher('./rank4-fallbacks.json?v=20261215-1',
+            {cache: 'no-store', credentials: 'same-origin', signal});
+          if (!response.ok) throw new Error('R4 fallback HTTP ' + response.status);
+          values = await response.json();
+        }
+        for (const c of missing) {
+          const value = values?.[normalize(c.name)];
+          if (Number.isInteger(value) && value > 0 && value <= 1000000) {
+            c.pi_74 = value;
+            c.rank4Fallback = true;
+          }
+        }
+      } catch (error) {
+        if (root.console?.warn) root.console.warn('R4 prestige recovery failed:', error.message);
+      }
     }
 
     async function refresh() {
@@ -109,6 +133,7 @@
             {cache: 'no-store', credentials: 'omit', signal: controller.signal});
           if (!response.ok) throw new Error('mcoc.gg HTTP ' + response.status);
           const data = validate(await response.json());
+          await recoverMissingRank4(data, controller.signal);
           if (records.length && data.length < records.length * 0.9) throw new Error('Unexpected loss of champions');
           const updatedAt = new Date().toISOString();
           apply(data, updatedAt, true);

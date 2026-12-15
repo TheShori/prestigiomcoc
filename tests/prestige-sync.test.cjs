@@ -105,20 +105,26 @@ test('current schema separates rank 6 from rank 5 and matches Ebony Maw at every
   });
 });
 
-test('missing Hercules rank 4 does not prevent other champions or its known ranks updating', async () => {
+test('missing Hercules rank 4 is reconstructed without inventing other ranks or ascensions', async () => {
   const payload = modernFixture();
+  payload.data[1].name = 'Hercules';
+  payload.data[1].ascend_max = 2;
   delete payload.data[1].pi_74;
-  const client = createClient({storage:memory(),fetch:async()=>reply(payload)});
+  const client = createClient({storage:memory(),rank4Map:{hercules:33340},fetch:async()=>reply(payload)});
   await client.refresh();
   assert.equal(client.getState().fresh,true);
-  assert.equal(client.getState().incomplete,1);
+  assert.equal(client.getState().incomplete,0);
+  assert.equal(client.getState().recoveredRank4,1);
   assert.equal(client.get('Doctor Doom').r5_a2,45500);
-  assert.equal(client.get('Champion 1').r4_base,0);
-  assert.equal(client.get('Champion 1').r4_a4,0);
-  assert.equal(client.get('Champion 1').r6_base,45660);
+  assert.equal(client.get('Hercules').r4_base,33340);
+  assert.equal(client.get('Hercules').r4_a1,36000);
+  assert.equal(client.get('Hercules').r4_a2,38880);
+  assert.equal(client.get('Hercules').r4_a3,0);
+  assert.equal(client.get('Hercules').r4_a4,0);
+  assert.equal(client.get('Hercules').r6_base,45660);
   delete payload.data[1].pi_75;
   await client.refresh();
-  assert.equal(client.get('Champion 1').r5_base,0); // Never substitute rank 6 for missing rank 5.
+  assert.equal(client.get('Hercules').r5_base,0); // Never reconstruct ranks 5 or 6.
 });
 
 test('ascend_max limits apply separately to every rank', () => {
