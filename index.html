@@ -1283,7 +1283,7 @@
         db.collection('tierlist').doc('main').set({
           characters: characters,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(err => console.error("Error guardando en Firestore:", err));
+        }, {merge: true}).catch(err => console.error("Error guardando en Firestore:", err));
       }
     }
 
