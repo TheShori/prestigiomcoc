@@ -12,6 +12,70 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
   <style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--lime:var(--house-accent,#b5f348);--display:"Barlow Condensed",Impact,sans-serif;--edge:#374534;--fog:#b1bfad;color-scheme:dark}
+body.h-screen{height:auto;overflow:visible;display:block;background:#101510;color:#f4f6ed;font:500 14px/1.5 Manrope,Arial,sans-serif;margin:0}
+#pi-head,#pi-main{width:min(1240px,calc(100% - 48px));margin:auto;box-sizing:border-box}
+#pi-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:28px 0 22px}
+#pi-head h1{font:800 clamp(42px,5vw,64px)/1 var(--display);text-transform:uppercase;margin:0 0 8px}
+#pi-head p,#prestigeSource{color:var(--fog);margin:0}
+#pi-head button,#pi-head a,.pi-toggle button,#prestigeClassFilterBar button,#prestigeSortSelect,#prestigeSearchInput{border-radius:10px;border:1px solid var(--edge);background:#192217;color:#edf4e8;padding:10px 14px;font:700 13px Manrope,sans-serif;min-height:42px}
+#pi-head a{color:var(--lime);border-color:#65853b;text-decoration:none;display:inline-flex;align-items:center}
+#pi-head button:hover,#pi-head a:hover,#prestigeSearchInput:focus,#prestigeSortSelect:focus{border-color:var(--lime)}
+#pi-main{padding:0 0 42px;overflow:visible}
+#pi-main .pi-fields{display:grid;grid-template-columns:1fr minmax(210px,32%);gap:12px}
+#prestigeSortSelect,#prestigeSearchInput{width:100%;min-width:0;background:#11180f;font-size:16px;font-weight:500}
+#prestigeClassFilterBar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:12px 0}
+#prestigeClassFilterBar button{padding:8px 3px;--tone:var(--lime)}
+#prestigeClassFilterBar button:not(:first-child):before{content:'';display:inline-block;background:var(--tone);border-radius:50%;width:8px;height:8px;margin-right:6px}
+#prestigeClassFilterBar button:is(:hover,[aria-pressed=true]){color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,#11170f);border-color:var(--tone)}
+#prestigeSource{font-size:12px}
+.pi-line,.pi-toggle,.pi-name,.pi-foot{display:flex;align-items:center;gap:10px}
+.pi-line,.pi-foot{justify-content:space-between}
+.pi-line{margin:22px 0 12px;flex-wrap:wrap}
+.pi-line h2,#detailName{font:800 26px/1.1 var(--display);text-transform:uppercase}
+.pi-toggle{gap:4px}
+.pi-toggle button{min-height:36px;padding:8px 13px}
+.pi-toggle [aria-pressed=true]{color:#10200c;background:var(--lime)}
+#pi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:13px}
+#pi-grid[hidden],#pi-table[hidden]{display:none}
+.pi-card{border:1px solid var(--edge);border-top:2px solid var(--tone);border-radius:14px;overflow:hidden;background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 9%,#192018),#171e16 72%);transition:border-color .15s}
+.pi-card:hover,.pi-card:focus-within{border-color:var(--tone)}
+.pi-card button{display:block;width:100%;text-align:left;color:inherit;padding:15px;cursor:pointer}
+.pi-card .pi-edit{padding:7px 15px;border-top:1px solid var(--edge);color:var(--lime);font-weight:700}
+.pi-name img,.pi-face{width:56px;height:56px;display:grid;place-items:center;flex:none;object-fit:cover;border:2px solid var(--tone);border-radius:12px;background:#101510}
+.pi-name strong{display:block;font:700 22px/1.08 var(--display);overflow-wrap:anywhere}
+.pi-name small{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--tone);font-weight:800}
+.pi-rank{margin-left:auto;color:var(--medal,#bcc9b7);font:800 22px var(--display);align-self:flex-start}
+.pi-foot{margin-top:13px;padding-top:10px;border-top:1px solid #ffffff16;font-size:12px;color:var(--fog);font-weight:700}
+.pi-foot b{display:flex;align-items:center;gap:7px;font:800 27px/1 var(--display);color:var(--lime)}
+.pi-foot svg{width:18px;height:18px}
+#pi-table,#detailModal>div{background:#192019;border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+#pi-table th,#pi-table td{white-space:nowrap;border-color:var(--edge)}
+#prestigeTableHeadRow,#detailPrestigeBox,#detailNotes{background:#11180f;border-color:var(--edge)}
+#pi-table th,#detailPrestigeBox :is(h4,h5,strong){color:var(--lime)}
+#pi-table tr{border-color:var(--edge)}
+#pi-table tr:hover{background:#263223}
+#pi-table td:nth-child(2),#pi-table th:nth-child(2){position:sticky;left:0;background:#192019}
+#detailPrestigeValues section>div>div{background:#202b1c;border-color:var(--edge)}
+#detailModal>div{max-height:92dvh;overflow:auto}
+#detailImg{border-radius:12px}
+@media(max-width:850px){
+ #pi-main,#pi-head{width:calc(100% - 32px)}
+ #pi-head{padding:18px 0}
+ #pi-head button,#pi-head a{font-size:12px;padding:8px 10px}
+ #pi-head p{font-size:13px}
+ #pi-main .pi-fields{grid-template-columns:1fr;gap:8px}
+ #prestigeClassFilterBar{grid-template-columns:repeat(3,1fr);gap:5px}
+ #prestigeClassFilterBar button:first-child{grid-column:1/-1}
+ #prestigeClassFilterBar button{font-size:11px}
+ #prestigeClassFilterBar button:not(:first-child):before{width:6px;height:6px;margin-right:3px}
+ .pi-line h2{font-size:21px}.pi-toggle button{font-size:12px;padding:7px 9px}
+ #pi-table td:nth-child(2){white-space:normal;min-width:160px;max-width:180px;padding:9px}
+ #pi-table td:nth-child(2)>div{gap:6px}
+ #pi-table td:nth-child(2) .text-sm{font-size:12px;overflow-wrap:anywhere}
+}
+
     body { background-color: #0b0c10; color: #f3f4f6; font-family: 'Segoe UI', system-ui, sans-serif; }
 
     .avatar-Mutante { border: 2px solid #eab308; box-shadow: 0 0 6px rgba(234, 179, 8, 0.45); }
@@ -30,17 +94,13 @@
 <body class="h-screen overflow-hidden flex flex-col">
 
   <!-- BARRA SUPERIOR -->
-  <header class="bg-gray-900/95 backdrop-blur border-b border-gray-800 px-6 py-3 flex flex-wrap justify-between items-center gap-3 flex-shrink-0 z-30">
-    <div class="flex items-center gap-4">
-      <span class="text-xl md:text-2xl font-extrabold tracking-wider bg-gradient-to-r from-amber-400 to-purple-400 bg-clip-text text-transparent">
-        🏆 PRESTIGIO MCOC (x200) - THESHORI
-      </span>
-      <span id="statusBadge" class="hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-gray-800 text-gray-400 border border-gray-700">
-        Modo Visitante
-      </span>
+  <header id="pi-head">
+    <div><h1>Prestigio</h1>
+      <p>Campeones de 7★ con singularidad 200. Abre una ficha para comparar rangos y ascensiones.</p>
+      <span id="statusBadge" class="hidden"></span>
     </div>
-
-    <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="https://www.theshorihouse.com/#/prestigio-calculadora">Calculadora TOP 30 →</a>
       <!-- BOTÓN PANEL DE ANALÍTICAS UNIFICADO (SOLO ADMIN) -->
       <button id="btnAnalytics" onclick="openAnalyticsModal()" class="hidden bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold px-3.5 py-1.5 rounded-lg text-xs md:text-sm transition shadow-lg">
         📊 Analíticas
@@ -61,51 +121,40 @@
   </header>
 
   <!-- CONTENIDO PRINCIPAL DE PRESTIGIO -->
-  <div class="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
-    <div class="max-w-7xl mx-auto space-y-5 pb-12">
-      
-      <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 shadow-lg space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h2 class="text-lg md:text-xl font-extrabold text-amber-400 flex items-center gap-2">
-              🏆 Tabla de Prestigio MCOC (Base Singularidad x200)
-            </h2>
-            <p id="prestigeSource" role="status" class="text-xs text-emerald-400 mt-1">Consultando prestigios de mcoc.gg…</p>
-            <p class="text-xs text-gray-400">
-              Por defecto muestra todos los rangos. Al elegir un rango en el menú, se filtra y ordena exclusivamente por ese rango.
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-gray-400 uppercase">Ver Rango:</span>
-            <select id="prestigeSortSelect" onchange="handleSortChange(this.value)" class="bg-gray-950 border border-amber-500/50 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 focus:outline-none">
-              <option value="cascade_r5a2">Todos los Prestigios (Cascada R6 Asc 4 ➔ R4)</option>
-              <option value="r6_a4">Exclusivo: 7★ Rango 6 - Ascensión 4 (x200)</option>
-              <option value="r6_a3">Exclusivo: 7★ Rango 6 - Ascensión 3 (x200)</option>
-              <option value="r6_a2">Exclusivo: 7★ Rango 6 - Ascensión 2 (x200)</option>
-              <option value="r6_a1">Exclusivo: 7★ Rango 6 - Ascensión 1 (x200)</option>
-              <option value="r6_base">Exclusivo: 7★ Rango 6 (x200)</option>
-              <option value="r5_a4">Exclusivo: 7★ Rango 5 - Ascensión 4 (x200)</option>
-              <option value="r5_a3">Exclusivo: 7★ Rango 5 - Ascensión 3 (x200)</option>
-              <option value="r5_a2">Exclusivo: 7★ Rango 5 - Ascensión 2 (x200)</option>
-              <option value="r5_a1">Exclusivo: 7★ Rango 5 - Ascensión 1 (x200)</option>
-              <option value="r5_base">Exclusivo: 7★ Rango 5 (x200)</option>
-              <option value="r4_a4">Exclusivo: 7★ Rango 4 - Ascensión 4 (x200)</option>
-              <option value="r4_a3">Exclusivo: 7★ Rango 4 - Ascensión 3 (x200)</option>
-              <option value="r4_a2">Exclusivo: 7★ Rango 4 - Ascensión 2 (x200)</option>
-              <option value="r4_a1">Exclusivo: 7★ Rango 4 - Ascensión 1 (x200)</option>
-              <option value="r4_base">Exclusivo: 7★ Rango 4 (x200)</option>
+  <div id="pi-main" class="flex-1">
+    <div>
+      <div class="pi-fields">
+        <input type="search" id="prestigeSearchInput" oninput="renderPrestigeView()" placeholder="Buscar campeón…" aria-label="Buscar campeón">
+        <select aria-label="Rango y ascensión" id="prestigeSortSelect" onchange="handleSortChange(this.value)" class="bg-gray-950 border border-amber-500/50 rounded-xl px-3 py-2 text-xs font-bold text-amber-300 focus:outline-none">
+              <option value="cascade_r5a2">Mayor rango disponible</option>
+              <option value="r6_a4">7★ Rango 6 · Ascensión 4</option>
+              <option value="r6_a3">7★ Rango 6 · Ascensión 3</option>
+              <option value="r6_a2">7★ Rango 6 · Ascensión 2</option>
+              <option value="r6_a1">7★ Rango 6 · Ascensión 1</option>
+              <option value="r6_base">7★ Rango 6</option>
+              <option value="r5_a4">7★ Rango 5 · Ascensión 4</option>
+              <option value="r5_a3">7★ Rango 5 · Ascensión 3</option>
+              <option value="r5_a2">7★ Rango 5 · Ascensión 2</option>
+              <option value="r5_a1">7★ Rango 5 · Ascensión 1</option>
+              <option value="r5_base">7★ Rango 5</option>
+              <option value="r4_a4">7★ Rango 4 · Ascensión 4</option>
+              <option value="r4_a3">7★ Rango 4 · Ascensión 3</option>
+              <option value="r4_a2">7★ Rango 4 · Ascensión 2</option>
+              <option value="r4_a1">7★ Rango 4 · Ascensión 1</option>
+              <option value="r4_base">7★ Rango 4</option>
             </select>
-          </div>
-        </div>
-
-        <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-gray-800">
-          <div id="prestigeClassFilterBar" class="flex flex-wrap gap-1.5"></div>
-          <input type="text" id="prestigeSearchInput" oninput="renderPrestigeView()" placeholder="🔍 Buscar personaje..." class="bg-gray-950 border border-gray-700 rounded-xl px-3.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400 md:w-64">
+      </div>
+      <div id="prestigeClassFilterBar"></div>
+      <p id="prestigeSource" role="status">Consultando prestigios de mcoc.gg…</p>
+      <div class="pi-line">
+        <h2 id="pi-count" aria-live="polite">Clasificación</h2>
+        <div class="pi-toggle" role="group" aria-label="Vista del ranking">
+          <button id="pi-cards-btn" aria-pressed="true" onclick="switchRanking(false)">Tarjetas</button>
+          <button id="pi-table-btn" aria-pressed="false" onclick="switchRanking(true)">Tabla</button>
         </div>
       </div>
-
-      <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden shadow-xl">
+      <div id="pi-grid"></div>
+      <div id="pi-table" hidden>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[650px]">
             <thead>
@@ -1255,7 +1304,7 @@
         btnAuth.innerText = 'Cerrar sesión';
       } else {
         badge.innerText = 'Modo Visitante';
-        badge.className = 'hidden sm:inline-block text-xs px-2.5 py-1 rounded-full bg-gray-800 text-gray-400 border border-gray-700';
+        badge.className = 'hidden';
         btnAdd.classList.add('hidden');
         btnAutoFill.classList.add('hidden');
         btnAnalytics.classList.add('hidden');
@@ -1298,14 +1347,56 @@
       }
     }
 
+    function switchRanking(table) {
+      document.getElementById('pi-table-btn').setAttribute('aria-pressed',String(table));
+      document.getElementById('pi-cards-btn').setAttribute('aria-pressed',String(!table));
+      renderPrestigeView();
+    }
+    function piClass(id) {
+      return ({
+        Mutante:['Mutante','#ffcf59'],Habil:['Hábil','#ff8481'],Cientifico:['Científico','#66d88c'],
+        Cosmico:['Cósmico','#71d4ff'],Mistico:['Místico','#c398ff'],Tecnologico:['Tecnológico','#829dff']
+      })[id] || ['','var(--lime)'];
+    }
+    function rankingCard(ch, rank, mode) {
+      const values=getCharPrestige(ch);
+      const key=mode==='cascade_r5a2'?PRESTIGE_KEYS_HIERARCHY.find(k=>values[k]>0):mode;
+      const [label,color]=piClass(ch.clase);
+      const card=document.createElement('article');
+      card.className='pi-card';
+      card.style.setProperty('--tone',color);
+      if(rank<=3)card.style.setProperty('--medal',['','#ffcf59','#dce4ef','#edaa76'][rank]);
+      card.innerHTML=`<button type="button" aria-haspopup="dialog">
+        <span class="pi-name"><span class="pi-face"></span><span><small></small><strong></strong></span><span class="pi-rank">#${rank}</span></span>
+        <span class="pi-foot"><span>${key?prestigeLabel(key):'Sin datos'}</span>
+          <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z M3 12h18 M12 2l4 10-4 10-4-10Z"/></svg>${key?Number(values[key]).toLocaleString('es-ES'):'—'}</b>
+        </span></button>`;
+      const face=card.querySelector('.pi-face');
+      face.textContent=ch.name.slice(0,2);
+      if(ch.img){
+        const img=new Image();
+        img.alt='';img.loading='lazy';img.onerror=()=>img.replaceWith(face);
+        img.src=ch.img;face.replaceWith(img);
+      }
+      card.querySelector('small').textContent=label+(ch.tier&&ch.tier!=='BENCH'?' · '+ch.tier:'');
+      card.querySelector('strong').textContent=ch.name;
+      card.querySelector('button').onclick=()=>openDetailModal(ch.id);
+      if(isAdmin){
+        const edit=document.createElement('button');
+        edit.className='pi-edit';edit.textContent='Editar';
+        edit.onclick=()=>openFormModal(ch.id);card.append(edit);
+      }
+      return card;
+    }
+
     function renderPrestigeView() {
       document.getElementById('prestigeSource').innerText = prestigeSourceText();
       const classBar = document.getElementById('prestigeClassFilterBar');
       classBar.innerHTML = '';
 
       const allBtn = document.createElement('button');
-      allBtn.className = `px-3 py-1 rounded-lg text-xs font-bold border transition ${activePrestigeClass === 'ALL' ? 'bg-amber-500 text-black border-amber-400' : 'bg-gray-950 text-gray-400 border-gray-800 hover:text-white'}`;
-      allBtn.innerText = 'Todas las Clases';
+      allBtn.setAttribute('aria-pressed',String(activePrestigeClass==='ALL'));
+      allBtn.innerText='Todas';
       allBtn.onclick = () => {
         activePrestigeClass = 'ALL';
         trackEvent('filter_use', 'Prestigio Clase: Todas');
@@ -1316,8 +1407,10 @@
       CLASES.forEach(cl => {
         const btn = document.createElement('button');
         const active = activePrestigeClass === cl.id;
-        btn.className = `px-3 py-1 rounded-lg text-xs font-bold border transition ${cl.headerStyle} ${active ? 'ring-2 ring-white opacity-100' : 'opacity-60 hover:opacity-100'}`;
-        btn.innerText = cl.label;
+        btn.setAttribute('aria-pressed',String(active));
+        const [label,color]=piClass(cl.id);
+        btn.style.setProperty('--tone',color);
+        btn.innerText=label;
         btn.onclick = () => {
           activePrestigeClass = cl.id;
           trackEvent('filter_use', `Prestigio Clase: ${cl.id}`);
@@ -1387,6 +1480,17 @@
 
       const tbody = document.getElementById('prestigeTableBody');
       tbody.innerHTML = '';
+      const grid=document.getElementById('pi-grid');
+      const table=document.getElementById('pi-table-btn').getAttribute('aria-pressed')==='true';
+      grid.hidden=table;
+      document.getElementById('pi-table').hidden=!table;
+      document.getElementById('pi-count').textContent=filtered.length+(filtered.length===1?' campeón':' campeones');
+      grid.replaceChildren();
+      if(!table){
+        if(!filtered.length) grid.textContent='No hay campeones para estos filtros.';
+        else grid.append(...filtered.map(ch=>rankingCard(ch,rankMap.get(ch.id),sortMode)));
+        return;
+      }
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${activeKeysToDisplay.length + 3 + (isAdmin ? 1 : 0)}" class="text-center py-8 text-gray-500 italic">No hay personajes que coincidan con la selección.</td></tr>`;
