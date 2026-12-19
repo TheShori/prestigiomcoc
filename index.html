@@ -158,7 +158,7 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
             </select>
       </div>
       <div id="prestigeClassFilterBar"></div>
-      <p id="prestigeSource" role="status">Consultando prestigios de mcoc.gg…</p>
+      <p id="prestigeSource" role="status" hidden></p>
       <div class="pi-line">
         <h2 id="pi-count" aria-live="polite">Clasificación</h2>
         <div class="pi-toggle" role="group" aria-label="Vista del ranking">
@@ -394,7 +394,7 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
         <div id="detailPrestigeBox" class="bg-gray-950/80 p-3.5 rounded-xl border border-amber-500/30">
           <h4 class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2.5">🏆 Prestigio del Personaje (Singularidad x200)</h4>
           <div id="detailPrestigeValues" class="space-y-3 text-xs"></div>
-          <p id="detailPrestigeSource" class="mt-2 text-[10px] text-gray-400"></p>
+          <p id="detailPrestigeSource" hidden class="mt-2 text-[10px] text-gray-400"></p>
         </div>
 
         <div>
@@ -871,6 +871,12 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
       }
     }) : null;
 
+    function showPrestigeSource(id, name) {
+      const note = document.getElementById(id);
+      note.hidden = !isAdmin;
+      note.textContent = isAdmin ? prestigeSourceText(name) : '';
+    }
+
     function prestigeSourceText(name) {
       const state = prestigeSync?.getState();
       const p = name ? prestigeSync?.get(name) : null;
@@ -1301,6 +1307,7 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
 
     function setAdminMode(enabled, email = '') {
       isAdmin = enabled;
+      showPrestigeSource('detailPrestigeSource', document.getElementById('detailName').textContent);
       if (!enabled) closeAnalyticsModal();
       const badge = document.getElementById('statusBadge');
       const btnAdd = document.getElementById('btnAddChar');
@@ -1403,7 +1410,7 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
     }
 
     function renderPrestigeView() {
-      document.getElementById('prestigeSource').innerText = prestigeSourceText();
+      showPrestigeSource('prestigeSource');
       const classBar = document.getElementById('prestigeClassFilterBar');
       classBar.innerHTML = '';
 
@@ -1662,7 +1669,7 @@ body.h-screen{height:auto;overflow:visible;display:block;background:#101510;colo
             </div>
           </section>`).join('');
 
-      document.getElementById('detailPrestigeSource').innerText = prestigeSourceText(ch.name);
+      showPrestigeSource('detailPrestigeSource', ch.name);
     }
 
     function openDetailModal(charId) {
